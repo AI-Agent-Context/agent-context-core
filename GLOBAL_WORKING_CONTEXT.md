@@ -132,17 +132,19 @@ For every modification, follow this order:
 - `style`: Formatting, semicolons, LaTeX spacing
 - `chore`: Maintenance tasks, dependencies, build configs
 
-### Stage, Commit, and Push
+### Branch, Commit, Push, and Open a Pull Request
 
-From the repository root, stage intended, task-authorized changes with `git add .`, including new untracked nonignored files, modifications, and deletions. Exclusions remain in `.gitignore`. Check status before staging and inspect staged status and the full staged diff afterward, including a secrets check. Never include unrelated, unauthorized, or sensitive changes. Do not assume a branch, remote, or default target. Run Git steps sequentially and only after the preceding step succeeds:
+For each new, independently reviewable change, verify the repository and remote, then create a dedicated working branch from the latest remote `main`. Push the working branch, then open a pull request to `main` in the same repository. Reuse that branch for follow-up commits while its pull request is open. Start a fresh branch for unrelated work or after the pull request is merged. Never push directly to `main`. Leave merging the pull request to the user unless they explicitly authorize a merge.
+
+From the repository root, check status before staging. Stage only task-authorized changes, including new untracked nonignored files, modifications, and deletions. Exclusions remain in `.gitignore`. Inspect staged status and the full staged diff afterward, including a secrets check. Run each Git step only after the preceding step succeeds:
 
 ```bash
-git add .
+git add -- <task-paths>
 git commit -m "type: description"
-git push <remote> <branch>
+git push -u <remote> HEAD:refs/heads/<working-branch>
 ```
 
-Use the actual project remote and branch. Do not commit or push without explicit authorization.
+After pushing, verify that the new or updated pull request targets `main` from the working branch and report its link. Do not commit or push without explicit authorization.
 
 ---
 
