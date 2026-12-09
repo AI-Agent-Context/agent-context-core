@@ -7,15 +7,17 @@ Shared working rules for AI agents across projects. The Core context covers comm
 Run from any directory. With no arguments, Core adds its managed instruction block to Codex's user-level AGENTS.md, so Codex loads the rules in every project:
 
 ```bash
-npx @ai-agent-context/agent-context-core
+npx --package="git+https://github.com/AI-Agent-Context/agent-context-core.git#main" -- agent-context-core
 ```
+
+The command installs Core directly from GitHub. In PowerShell, use `npx.cmd` instead of `npx` if script execution is disabled.
 
 Choose another supported agent explicitly:
 
 ```bash
-npx @ai-agent-context/agent-context-core --agent claude-code
-npx @ai-agent-context/agent-context-core --agent copilot-cli
-npx @ai-agent-context/agent-context-core --agent gemini-cli
+npx --package="git+https://github.com/AI-Agent-Context/agent-context-core.git#main" -- agent-context-core --agent claude-code
+npx --package="git+https://github.com/AI-Agent-Context/agent-context-core.git#main" -- agent-context-core --agent copilot-cli
+npx --package="git+https://github.com/AI-Agent-Context/agent-context-core.git#main" -- agent-context-core --agent gemini-cli
 ```
 
 Requires Node.js ^18.17.0 or >=20.5.0.
@@ -35,7 +37,7 @@ The file name and loading behavior are agent-specific: Codex reads global AGENTS
 
 If you need the Markdown file in the current project for a host that you configure manually, run:
 
-    npx @ai-agent-context/agent-context-core --project
+    npx --package="git+https://github.com/AI-Agent-Context/agent-context-core.git#main" -- agent-context-core --project
 
 This copies GLOBAL_WORKING_CONTEXT.md to the current directory. Copying the file alone does not make an agent load it.
 
