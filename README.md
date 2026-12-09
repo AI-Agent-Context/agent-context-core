@@ -45,4 +45,4 @@ The file name and loading behavior are agent-specific: Codex reads global AGENTS
 
 ## Use with domain packages
 
-Core is the single source for shared context. The Coding (https://github.com/AI-Agent-Context/agent-context-coding) and Research (https://github.com/AI-Agent-Context/agent-context-research) packages depend on Core. Their installers add this Core instruction block to the selected agent's user-level instructions, then install the selected domain context and skills in the current project. Installing Core directly configures only the shared rules.
+Core is the single source for shared context. The Coding package depends on Core and copies `GLOBAL_WORKING_CONTEXT.md` into the project root with `CODING_CONTEXT.md` and its included skills. It does not change agent-wide settings or load the context automatically; see the [Coding installation instructions](https://github.com/AI-Agent-Context/agent-context-coding#readme). The Research package also depends on Core for its shared context.
