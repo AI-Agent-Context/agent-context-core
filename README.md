@@ -2,15 +2,25 @@
 
 Shared working rules for AI agents across projects. The Core context covers communication, collaboration, security, verification, and Git workflow. It does not include domain-specific skills.
 
-## Install always-on instructions
+## Install into a project
 
-Run from any directory. With no arguments, Core adds its managed instruction block to Codex's user-level AGENTS.md, so Codex loads the rules in every project:
+Run this from the root of the project where you want the context file:
+
+```bash
+npx --package="git+https://github.com/AI-Agent-Context/agent-context-core.git#main" -- agent-context-core --project
+```
+
+The command downloads Core directly from GitHub and copies `GLOBAL_WORKING_CONTEXT.md` into the project root. It does not modify `AGENTS.md` or other agent-wide instruction files. The agent must be configured separately to load this project file.
+
+Requires Node.js `^18.17.0` or `>=20.5.0`. In PowerShell, use `npx.cmd` instead of `npx` if script execution is disabled.
+
+## Install always-on instructions (optional)
+
+To add Core's managed instruction block to user-level instructions instead, run this from any directory. With no arguments, it targets Codex:
 
 ```bash
 npx --package="git+https://github.com/AI-Agent-Context/agent-context-core.git#main" -- agent-context-core
 ```
-
-The command installs Core directly from GitHub. In PowerShell, use `npx.cmd` instead of `npx` if script execution is disabled.
 
 Choose another supported agent explicitly:
 
@@ -20,7 +30,7 @@ npx --package="git+https://github.com/AI-Agent-Context/agent-context-core.git#ma
 npx --package="git+https://github.com/AI-Agent-Context/agent-context-core.git#main" -- agent-context-core --agent gemini-cli
 ```
 
-Requires Node.js ^18.17.0 or >=20.5.0.
+PowerShell users with script execution disabled should use `npx.cmd` for these commands as well.
 
 | Agent | User-level instruction file |
 |---|---|
@@ -32,14 +42,6 @@ Requires Node.js ^18.17.0 or >=20.5.0.
 The installer keeps any text outside its marked Core section. Re-running it updates that section in place. It refuses symlink destinations and malformed or duplicated markers rather than replacing user instructions.
 
 The file name and loading behavior are agent-specific: Codex reads global AGENTS.md; Claude Code uses CLAUDE.md; Copilot CLI has user-level custom instructions; Gemini CLI loads global GEMINI.md. This installer configures only the selected agent. See the Codex guide at https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide, Claude Code memory guide at https://code.claude.com/docs/en/memory, Copilot CLI custom instructions at https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions, and Gemini CLI context files at https://geminicli.com/docs/cli/gemini-md/.
-
-## Project copy
-
-If you need the Markdown file in the current project for a host that you configure manually, run:
-
-    npx --package="git+https://github.com/AI-Agent-Context/agent-context-core.git#main" -- agent-context-core --project
-
-This copies GLOBAL_WORKING_CONTEXT.md to the current directory. Copying the file alone does not make an agent load it.
 
 ## Use with domain packages
 
