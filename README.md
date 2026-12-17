@@ -2,6 +2,8 @@
 
 Shared working rules for AI agents across projects. The Core context covers communication, collaboration, security, verification, and Git workflow. It does not include domain-specific skills.
 
+For agent-assisted installation, have the agent read the complete [Core](GLOBAL_WORKING_CONTEXT.md) and follow its installation guidance before changing instructions or running the installer.
+
 ## Install into a project
 
 Run this from the root of the project where you want the context file:
