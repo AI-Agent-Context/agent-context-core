@@ -155,6 +155,22 @@ After changes, run applicable checks, fix failures within scope or report blocke
 3. Supply relevant Domain and Project Context when needed, including any required course materials for grading.
 4. Set worker preferences or a reasoning policy when needed, and authorize actions within the intended scope.
 
+### Installation & Existing Instruction Handling
+
+Apply this workflow only during agent-assisted installation, migration or instruction updates. Read the complete current Core before making changes. Resolve the target agent, user or project scope, and instruction file. Inspect existing instructions and managed sections. If block boundaries are unclear or malformed, stop and clarify before writing. If the target is absent or empty, install Core as authorized.
+
+For an authorized update to an existing managed installation, reuse the prior choice, refresh only its block and preserve surrounding text. If a conflict or material change arises, obtain approval before writing.
+
+Otherwise, for existing custom instructions, present all five options before any write. Use the host's choice interface when available, or ask in chat. Explain each option's benefits, costs and effects on the instructions found. You may recommend a fit. Wait for the user's selection and approval of the proposed changes.
+
+- **Replace** installs the complete Core and removes existing instructions in the approved target. Identify what would be lost.
+- **Coexist** keeps existing text alongside the complete Core. Identify overlap and ask how to handle conflicts.
+- **Smart Merge** compares meaning. For a standard merge, keep the complete, unchanged Core in one installer-compatible managed block. Remove only redundant custom rules with equivalent meaning. Keep distinct, valid preferences, workflows, conventions and constraints outside the block, and ask the user to resolve conflicts. Show the proposed result before writing.
+- **Custom** lets the user specify which changes to make. Clarify the intended result and confirm it before writing.
+- **Cancel** ends the operation without writing.
+
+Keep the complete current Core for a standard installation. Identify any approved edits or omissions to Core as a customized installation. Keep user-wide and project-specific rules in their respective scopes. Verify the result against the approved plan, including preserved instructions and the absence of duplicate Core copies.
+
 ---
 
 **Purpose**: Universal working standards for ALL projects (software engineering, academic research, grading, and beyond).

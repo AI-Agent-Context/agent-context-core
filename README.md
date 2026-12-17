@@ -4,6 +4,8 @@ Shared working rules for AI agents across projects. The Core context covers comm
 
 ## Install always-on instructions
 
+For agent-assisted installation, have the agent read the complete [Core](GLOBAL_WORKING_CONTEXT.md) and follow its installation guidance before changing instructions or running the installer.
+
 Run from any directory. With no arguments, Core adds its managed instruction block to Codex's user-level AGENTS.md, so Codex loads the rules in every project:
 
 ```bash
