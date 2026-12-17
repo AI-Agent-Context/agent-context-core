@@ -66,6 +66,12 @@ Assess actual judgment required, not size, file count, number of steps, importan
 - Assess reasoning for remaining work, accounting for issues already resolved by the primary or other workers. Workers report material difficulty increases, conflicting evidence, unexpected dependencies and unresolved reasoning limits. Primary reassesses using execution evidence, reports and review, not confidence. Use Worker Failure Handling to distinguish reasoning limits from implementation errors, misunderstood requirements, missing information, authorization gaps or runtime failures; greater effort does not fix those issues. If Fixed or Host-managed effort is insufficient, report rather than change it unilaterally.
 - Within Adaptive or authorized override bounds, escalate, maintain or de-escalate using the lowest sufficient effort; neither Light-first nor stepwise movement is required. Use supported controls only; do not assume active worker effort can change. Reuse or assign suitably configured workers, or reassign work, only as authorized and supported. Weigh reasoning, token, context transfer, setup, coordination, latency, rework and verification costs. De-escalate or reassign only when benefits exceed overhead; never sacrifice correctness, security, authorization or required verification.
 
+### Cross-Agent Skill Compatibility
+
+- When Core is loaded, treat `.agents/skills/` as the canonical project skill directory. Use it directly if the current host discovers skills there.
+- If the host cannot discover skills there and its own project skill path is verified, automatically create that path if needed and copy each missing skill directory in full. Stay within the project and never follow links outside it. Reuse identical copies and report conflicts without overwriting them.
+- If discovery support or the destination is uncertain, copying is unavailable, or discovery requires a reload, read the relevant `SKILL.md` directly for the current task.
+
 ### Context and Token Efficiency
 
 - Select context by objective, dependencies, authorization, constraints and verification. Start with relevant paths, symbols, passages, diffs or logs, including contrary evidence; widen when gaps, conflicts or risks matter.
