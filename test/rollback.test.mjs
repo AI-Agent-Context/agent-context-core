@@ -17,7 +17,7 @@ test('project install rolls back prior replacements and removes temporary siblin
   fs.mkdirSync(home);
 
   const prior = Buffer.from('customized module bytes');
-  fs.writeFileSync(path.join(project, 'contexts', 'FILE_CONTEXT.md'), prior);
+  fs.writeFileSync(path.join(project, 'contexts', 'ORCHESTRATION_CONTEXT.md'), prior);
   fs.writeFileSync(path.join(project, 'unrelated.txt'), 'keep me');
 
   const preload = path.join(base, 'fail-rename.cjs');
@@ -44,11 +44,12 @@ fs.renameSync = function (from, to) {
     cwd: project,
     env: { ...process.env, HOME: home, USERPROFILE: home },
     encoding: 'utf8',
+    input: 'y\n',
   });
 
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.match(result.stderr, /controlled rename failure/);
-  assert.deepEqual(fs.readFileSync(path.join(project, 'contexts', 'FILE_CONTEXT.md')), prior);
+  assert.deepEqual(fs.readFileSync(path.join(project, 'contexts', 'ORCHESTRATION_CONTEXT.md')), prior);
   assert.equal(fs.existsSync(path.join(project, 'contexts', 'GIT_CONTEXT.md')), false);
   assert.equal(fs.readFileSync(path.join(project, 'unrelated.txt'), 'utf8'), 'keep me');
   const leftovers = [];

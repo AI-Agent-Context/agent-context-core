@@ -59,11 +59,15 @@ for (const agent of supportedAgents) {
 test('project install overwrites managed relative files without deleting extras', t => {
   const cwd = sandbox(t);
   const home = sandbox(t);
-  const run = () => spawnSync(process.execPath, [path.join(root, 'bin/install.mjs'), '--project'], { cwd, env: { ...process.env, HOME: home, USERPROFILE: home } });
-  assert.equal(run().status, 0);
+  const run = input => spawnSync(process.execPath, [path.join(root, 'bin/install.mjs'), '--project'], { cwd, input, encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home } });
+  const fresh = run();
+  assert.equal(fresh.status, 0, fresh.stderr);
+  assert.doesNotMatch(fresh.stdout, /Do you want to continue\?/);
   checkProfile(home);
   const module = check(path.join(cwd, 'GLOBAL_WORKING_CONTEXT.md'));
-  assert.equal(run().status, 0);
+  const identical = run();
+  assert.equal(identical.status, 0, identical.stderr);
+  assert.doesNotMatch(identical.stdout, /Do you want to continue\?/);
   const global = path.join(cwd, 'GLOBAL_WORKING_CONTEXT.md');
   fs.writeFileSync(global, 'edited global');
   fs.writeFileSync(module, 'custom');
@@ -85,7 +89,13 @@ test('project install overwrites managed relative files without deleting extras'
   const profile = path.join(home, '.agents', 'profile', 'USER_PROFILE.md');
   fs.writeFileSync(profile, 'keep profile');
 
-  assert.equal(run().status, 0);
+  const overwrite = run('y\n');
+  assert.equal(overwrite.status, 0, overwrite.stderr);
+  assert.match(overwrite.stdout, /Do you want to continue\? \[y\/N\]/);
+  assert.equal(overwrite.stdout.split('Do you want to continue? [y/N]').length, 2);
+  assert.match(overwrite.stdout, /GLOBAL_WORKING_CONTEXT\.md/);
+  assert.match(overwrite.stdout, /contexts/);
+  assert.match(overwrite.stdout, /\.agents[\\/]skills/);
   assert.deepEqual(fs.readFileSync(global), fs.readFileSync(path.join(root, 'GLOBAL_WORKING_CONTEXT.md')));
   assert.deepEqual(fs.readFileSync(module), fs.readFileSync(path.join(root, 'contexts', names[0])));
   assert.deepEqual(fs.readFileSync(script), fs.readFileSync(path.join(root, 'scripts', 'check-single-skill.mjs')));
@@ -99,7 +109,7 @@ test('project install overwrites managed relative files without deleting extras'
 
 function projectInstall(cwd, home) {
   return spawnSync(process.execPath, [path.join(root, 'bin/install.mjs'), '--project'], {
-    cwd, env: { ...process.env, HOME: home, USERPROFILE: home }, encoding: 'utf8',
+    cwd, env: { ...process.env, HOME: home, USERPROFILE: home }, encoding: 'utf8', input: 'y\n',
   });
 }
 
@@ -157,3 +167,31 @@ for (const conflict of ['junction', 'nonregular script']) {
     assert.deepEqual(fs.readdirSync(home), []);
   });
 }
+
+test('project overwrite asks once before any writes and defaults to cancellation', t => {
+  const cwd = sandbox(t);
+  const home = sandbox(t);
+  const run = input => spawnSync(process.execPath, [path.join(root, 'bin/install.mjs'), '--project'], {
+    cwd, input, encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home },
+  });
+  const global = path.join(cwd, 'GLOBAL_WORKING_CONTEXT.md');
+  fs.writeFileSync(global, 'local');
+  const prompt = 'Do you want to continue? [y/N]';
+  for (const input of ['N\n', '\n', '', 'nope\n']) {
+    const result = run(input);
+    assert.equal(result.status, 1, result.stderr);
+    assert.equal(result.stdout.split(prompt).length, 2);
+    assert.match(result.stdout, /cancelled/);
+    assert.deepEqual(fs.readdirSync(cwd), ['GLOBAL_WORKING_CONTEXT.md']);
+    assert.equal(fs.readFileSync(global, 'utf8'), 'local');
+    assert.deepEqual(fs.readdirSync(home), []);
+  }
+  const approved = run(' YES \n');
+  assert.equal(approved.status, 0, approved.stderr);
+  check(global);
+  fs.unlinkSync(global);
+  const repair = run('');
+  assert.equal(repair.status, 0, repair.stderr);
+  assert.ok(!repair.stdout.includes(prompt));
+  check(global);
+});
