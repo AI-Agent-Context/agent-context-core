@@ -156,12 +156,6 @@ Coding, Research và Grading là các package riêng. Nếu installer của mộ
 
 ## Kiểm thử Core
 
-Từ thư mục gốc của [repo Core](https://github.com/AI-Agent-Context/agent-context-core), chạy bộ test của installer.
-
-```sh
-node --test
-```
-
 Để xem những file nào sẽ được đưa vào package mà không tạo tarball, chạy lệnh sau.
 
 ```sh
