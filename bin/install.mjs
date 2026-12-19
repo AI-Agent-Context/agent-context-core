@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -7,6 +8,21 @@ import { fileURLToPath } from 'node:url';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const contextFile = 'GLOBAL_WORKING_CONTEXT.md';
+const moduleDirectory = 'contexts';
+const profileFiles = Object.freeze([
+  'USER_PROFILE.md', 'PROFESSIONAL_CONTEXT.md', 'CLIENT_CONTEXT.md',
+  'writing-samples/email.md', 'writing-samples/academic.md',
+  'writing-samples/report.md', 'writing-samples/communication.md',
+]);
+const contextModules = Object.freeze([
+  'ORCHESTRATION_CONTEXT.md',
+  'WORKER_CONTEXT.md',
+  'VERIFICATION_CONTEXT.md',
+  'GIT_CONTEXT.md',
+  'FILE_CONTEXT.md',
+  'SKILL_CONTEXT.md',
+  'INSTALLATION_CONTEXT.md',
+]);
 const beginMarker = '<!-- BEGIN AI Agent Context Core managed instructions -->';
 const endMarker = '<!-- END AI Agent Context Core managed instructions -->';
 
@@ -18,6 +34,57 @@ const agentTargets = Object.freeze({
 });
 
 export const supportedAgents = Object.freeze(Object.keys(agentTargets));
+
+function prepareProfile(home) {
+  const root = path.join(home, '.agents');
+  const directory = path.join(root, 'profile');
+  ensureConfigDirectory(path.join(directory, 'writing-samples'), home);
+  const missing = profileFiles.map(name => path.join(directory, name)).filter(file => {
+    const stat = lstatOrNull(file);
+    if (!stat) return true;
+    if (stat.isSymbolicLink() || !stat.isFile()) throw new Error('Profile destination must be a regular file: ' + file);
+    return false;
+  });
+  return () => {
+    fs.mkdirSync(path.join(directory, 'writing-samples'), { recursive: true });
+    for (const file of missing) fs.writeFileSync(file, '', { flag: 'wx', mode: 0o600 });
+    return missing.length > 0;
+  };
+}
+
+function prepareModules(source, directory, root) {
+  const context = fs.readFileSync(source, 'utf8');
+  if (!context.includes('`contexts/`')) return { context, install: () => false };
+  const hash = createHash('sha256');
+  const files = contextModules.map(name => {
+    const file = path.join(path.dirname(source), moduleDirectory, name);
+    regularFile(file);
+    const data = fs.readFileSync(file);
+    hash.update(name).update(data);
+    return { name, data };
+  });
+  const relative = 'agent-context-core/contexts/' + hash.digest('hex').slice(0, 16);
+  const target = path.join(directory, relative);
+  ensureConfigDirectory(target, root);
+  const pending = files.filter(({ name, data }) => {
+    const file = path.join(target, name);
+    if (!lstatOrNull(file)) return true;
+    regularFile(file);
+    if (!fs.readFileSync(file).equals(data)) throw new Error('Refusing to overwrite modified module: ' + file);
+    return false;
+  });
+  return {
+    context: context.replace('`contexts/`', '`' + relative + '/`'),
+    install() {
+      if (!pending.length) return false;
+      fs.mkdirSync(target, { recursive: true });
+      for (const { name, data } of pending) {
+        fs.writeFileSync(path.join(target, name), data, { flag: 'wx' });
+      }
+      return true;
+    },
+  };
+}
 
 function lstatOrNull(file) {
   try {
@@ -127,11 +194,14 @@ export function installGlobalContext({
   }
 
   const existing = existingStat ? fs.readFileSync(destination, 'utf8') : '';
-  const context = fs.readFileSync(source, 'utf8');
-  const next = mergeManagedInstructions(existing, context);
+  const installProfile = prepareProfile(home);
+  const modules = prepareModules(source, directory, root);
+  const next = mergeManagedInstructions(existing, modules.context);
+  const modulesChanged = modules.install();
+  const repaired = installProfile() || modulesChanged;
   if (next === existing) {
-    log('Global Working Context is already up to date: ' + destination);
-    return { destination, changed: false };
+    log((repaired ? 'Restored missing Core files: ' : 'Global Working Context is already up to date: ') + destination);
+    return { destination, changed: repaired };
   }
 
   fs.mkdirSync(directory, { recursive: true });
@@ -140,23 +210,131 @@ export function installGlobalContext({
   return { destination, changed: true };
 }
 
-function installProjectCopy() {
-  const source = path.join(packageRoot, contextFile);
-  regularFile(source);
-  const destination = path.resolve(process.cwd(), contextFile);
-  const existing = lstatOrNull(destination);
-  if (existing) {
-    const identical = !existing.isSymbolicLink()
-      && existing.isFile()
-      && fs.readFileSync(source).equals(fs.readFileSync(destination));
-    if (identical) {
-      console.log('Reusing identical existing Global Working Context: ' + destination);
-      return 0;
-    }
-    throw new Error('Destination already exists; will not overwrite: ' + destination);
+function bundledSkillFiles() {
+  const skillsRoot = path.join(packageRoot, 'skills');
+  const rootStat = lstatOrNull(skillsRoot);
+  if (!rootStat) return [];
+  if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) throw new Error('Bundled skills root must be a regular directory: ' + skillsRoot);
+  const files = [];
+  for (const skillEntry of fs.readdirSync(skillsRoot, { withFileTypes: true })) {
+    if (skillEntry.name === 'README.md') continue;
+    const skillDirectory = path.join(skillsRoot, skillEntry.name);
+    const skillStat = lstatOrNull(skillDirectory);
+    if (!skillStat || skillStat.isSymbolicLink() || !skillStat.isDirectory()) throw new Error('Bundled skill must be a regular directory: ' + skillDirectory);
+    regularFile(path.join(skillDirectory, 'SKILL.md'));
+    const visit = (directory, relativeDirectory) => {
+      for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+        const source = path.join(directory, entry.name);
+        const relative = path.join('.agents', 'skills', skillEntry.name, relativeDirectory, entry.name);
+        const stat = lstatOrNull(source);
+        if (!stat || stat.isSymbolicLink()) throw new Error('Bundled skill path must not contain symlinks: ' + source);
+        if (stat.isDirectory()) visit(source, path.join(relativeDirectory, entry.name));
+        else if (stat.isFile()) files.push({ source, relative });
+        else throw new Error('Bundled skill entries must be regular files or directories: ' + source);
+      }
+    };
+    visit(skillDirectory, '');
   }
-  fs.copyFileSync(source, destination, fs.constants.COPYFILE_EXCL);
-  console.log('Installed project copy of Global Working Context: ' + destination);
+  return files;
+}
+
+function installProjectCopy() {
+  const projectRoot = path.resolve(process.cwd());
+  const installProfile = prepareProfile(os.homedir());
+  const projectScripts = ['check-all-skills.mjs', 'check-single-skill.mjs'];
+  const files = [
+    ...contextModules.map(name => ({
+      source: path.join(packageRoot, moduleDirectory, name),
+      relative: path.join(moduleDirectory, name),
+    })),
+    { source: path.join(packageRoot, contextFile), relative: contextFile },
+    ...projectScripts.map((name) => ({
+      source: path.join(packageRoot, 'scripts', name),
+      relative: path.join('.agents', 'scripts', name),
+    })),
+    ...bundledSkillFiles(),
+  ];
+  const directories = new Set([path.join(projectRoot, moduleDirectory), path.join(projectRoot, '.agents'), path.join(projectRoot, '.agents', 'scripts')]);
+  for (const { relative } of files) {
+    let directory = path.dirname(path.resolve(projectRoot, relative));
+    while (directory !== projectRoot) {
+      const relativeDirectory = path.relative(projectRoot, directory);
+      if (!relativeDirectory || relativeDirectory === '..' || relativeDirectory.startsWith('..' + path.sep) || path.isAbsolute(relativeDirectory)) break;
+      directories.add(directory);
+      directory = path.dirname(directory);
+    }
+  }
+
+  for (const directory of directories) {
+    const stat = lstatOrNull(directory);
+    if (stat && (stat.isSymbolicLink() || !stat.isDirectory())) {
+      throw new Error('Project context or script directory must be a regular directory: ' + directory);
+    }
+  }
+
+  const plan = files.map(({ source, relative }) => {
+    regularFile(source);
+    const destination = path.resolve(projectRoot, relative);
+    const pathFromRoot = path.relative(projectRoot, destination);
+    if (!pathFromRoot || pathFromRoot === '..' || pathFromRoot.startsWith('..' + path.sep) || path.isAbsolute(pathFromRoot)) {
+      throw new Error('Project destination escapes the project root: ' + destination);
+    }
+    const stat = lstatOrNull(destination);
+    if (stat && (stat.isSymbolicLink() || !stat.isFile())) throw new Error('Project destination must be a regular file: ' + destination);
+    const sourceData = fs.readFileSync(source);
+    const previousData = stat ? fs.readFileSync(destination) : null;
+    const identical = Boolean(previousData && sourceData.equals(previousData));
+    return { source, destination, sourceData, previousData, previousMode: stat ? stat.mode & 0o777 : 0o600, identical };
+  });
+
+  for (const directory of [...directories].sort((a, b) => a.length - b.length)) {
+    if (!lstatOrNull(directory)) fs.mkdirSync(directory);
+  }
+
+  const replaced = [];
+  const temporaryFiles = new Set();
+  const writeAtomicSibling = (destination, data, mode) => {
+    const temporary = path.join(path.dirname(destination), '.' + path.basename(destination) + '.core-' + process.pid + '-' + Math.random().toString(16).slice(2) + '.tmp');
+    const descriptor = fs.openSync(temporary, 'wx', mode);
+    temporaryFiles.add(temporary);
+    try {
+      fs.writeFileSync(descriptor, data);
+      fs.fchmodSync(descriptor, mode);
+      fs.closeSync(descriptor);
+      fs.renameSync(temporary, destination);
+      temporaryFiles.delete(temporary);
+    } catch (error) {
+      try { fs.closeSync(descriptor); } catch { /* Descriptor may already be closed. */ }
+      throw error;
+    }
+  };
+  try {
+    installProfile();
+    for (const item of plan) {
+      if (item.identical) {
+        console.log('Reusing identical project file: ' + item.destination);
+        continue;
+      }
+      if (item.previousData) console.warn('Overwriting existing project file: ' + item.destination);
+      writeAtomicSibling(item.destination, item.sourceData, item.previousMode);
+      replaced.push(item);
+    }
+  } catch (error) {
+    const rollbackErrors = [];
+    for (const item of replaced.reverse()) {
+      try {
+        if (item.previousData) writeAtomicSibling(item.destination, item.previousData, item.previousMode);
+        else fs.unlinkSync(item.destination);
+      } catch (rollbackError) { rollbackErrors.push(rollbackError); }
+    }
+    for (const temporary of temporaryFiles) {
+      try { fs.unlinkSync(temporary); } catch (cleanupError) { rollbackErrors.push(cleanupError); }
+    }
+    if (rollbackErrors.length) throw new AggregateError([error, ...rollbackErrors], 'Project install failed and rollback was incomplete.');
+    throw error;
+  }
+
+  console.log('Installed project Global Working Context, modules, bundled skills and skill-check scripts.');
   console.log('This copy is not auto-loaded unless the selected agent is configured to read it.');
   return 0;
 }
@@ -166,7 +344,7 @@ function main(args = process.argv.slice(2)) {
     console.log('Usage: <package-command> [--agent codex|claude-code|copilot-cli|gemini-cli] | --project');
     console.log('No arguments install Global Working Context into Codex user instructions.');
     console.log('--agent installs it into the selected agent user-instructions file.');
-    console.log('--project copies GLOBAL_WORKING_CONTEXT.md into the current project for manual use.');
+    console.log('--project installs GLOBAL_WORKING_CONTEXT.md, contexts/, bundled skills and skill checks into the current project, overwriting matching regular files; unrelated files are preserved.');
     return 0;
   }
 
@@ -187,7 +365,7 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(file
     process.exitCode = main();
   } catch (error) {
     console.error('Error: ' + error.message);
-    console.error('No package files were installed.');
+    console.error('Check the destination for partially installed files before retrying.');
     process.exitCode = 1;
   }
 }

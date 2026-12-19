@@ -2,17 +2,26 @@
 
 Shared working rules for AI agents across projects. The Core context covers communication, collaboration, security, verification, and Git workflow. It does not include domain-specific skills.
 
-For agent-assisted installation, have the agent read the complete [Core](GLOBAL_WORKING_CONTEXT.md) and follow its installation guidance before changing instructions or running the installer.
+For agent-assisted installation, have the agent read the complete [Core](GLOBAL_WORKING_CONTEXT.md) and follow the [installation guidance](contexts/INSTALLATION_CONTEXT.md) before changing instructions or running the installer.
+
+Core loads role and task instructions from the module directory specified in the Global file. Keep that directory with the entry file when copying Core manually. User-level installs store modules under `agent-context-core/contexts/<content-hash>/` beside the instruction file. Updates preserve previous versions and refuse to overwrite locally modified modules.
+
+Both install modes initialize missing [personal profile](profile/README.md) files in the current user home without replacing existing data. Project installation also provides two read-only skill checks in `.agents/scripts/`. See [skill synchronization](contexts/SKILL_CONTEXT.md) for their scope and use.
+
+The primary creates and maintains a private Markdown worker table for its own session under `.agents/workers/` when a session can be reliably identified. Treat it as operational data and exclude it from version control; do not stage, commit or push it. Worker reports, user-controlled escalation and review are described in [coordination](contexts/ORCHESTRATION_CONTEXT.md) and [verification](contexts/VERIFICATION_CONTEXT.md).
 
 ## Install into a project
 
 Run this from the root of the project where you want the context file:
 
+> [!WARNING]
+> Before updating with `--project`, save a separate backup of any Core context files you have customized because the installer overwrites their entire contents.
+
 ```bash
 npx --package="git+https://github.com/AI-Agent-Context/agent-context-core.git#main" -- agent-context-core --project
 ```
 
-The command downloads Core directly from GitHub and copies `GLOBAL_WORKING_CONTEXT.md` into the project root. It does not modify `AGENTS.md` or other agent-wide instruction files. The agent must be configured separately to load this project file.
+The command downloads Core directly from GitHub and installs `GLOBAL_WORKING_CONTEXT.md`, its sibling `contexts/` directory, bundled skills under `.agents/skills/<name>/`, and skill-check scripts under `.agents/scripts/` into the project. Bundled skills are available to the agent but are not automatically executed. Project installation does not change user-level instructions or settings. On each run, it restores missing Core files and replaces modified regular files at those exact Core paths, with a warning; it preserves unrelated, extra, or renamed files and does not delete files or use a manifest. It preserves personal profile data and worker records. Symlink destinations and paths are rejected.
 
 Requires Node.js `^18.17.0` or `>=20.5.0`. In PowerShell, use `npx.cmd` instead of `npx` if script execution is disabled.
 
