@@ -8,6 +8,10 @@
   },
   "files": [
     "bin",
+    "contexts",
+    "scripts",
+    "skills",
+    "profile/README.md",
     "GLOBAL_WORKING_CONTEXT.md",
     "README.md"
   ],
@@ -23,6 +27,7 @@
   },
   "exports": {
     "./GLOBAL_WORKING_CONTEXT.md": "./GLOBAL_WORKING_CONTEXT.md",
+    "./contexts/*": "./contexts/*",
     "./installer": "./bin/install.mjs"
   }
 }
