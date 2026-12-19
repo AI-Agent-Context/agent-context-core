@@ -238,9 +238,28 @@ function bundledSkillFiles() {
   return files;
 }
 
+function confirmProjectOverwrites(relativePaths) {
+  if (!relativePaths.length) return true;
+  console.log('The following existing project files differ and will be overwritten:');
+  for (const relative of relativePaths) console.log('  ' + relative);
+  process.stdout.write('Do you want to continue? [y/N] ');
+  let answer = '';
+  const buffer = Buffer.alloc(1);
+  try {
+    while (true) {
+      const count = fs.readSync(0, buffer, 0, 1, null);
+      if (count === 0 || buffer[0] === 10 || buffer[0] === 13) break;
+      answer += buffer.toString('utf8', 0, count);
+    }
+  } catch {
+    answer = '';
+  }
+  return ['y', 'yes'].includes(answer.trim().toLowerCase());
+}
+
 function installProjectCopy() {
   const projectRoot = path.resolve(process.cwd());
-  const installProfile = prepareProfile(os.homedir());
+  let installProfile = prepareProfile(os.homedir());
   const projectScripts = ['check-all-skills.mjs', 'check-single-skill.mjs'];
   const files = [
     ...contextModules.map(name => ({
@@ -287,6 +306,29 @@ function installProjectCopy() {
     return { source, destination, sourceData, previousData, previousMode: stat ? stat.mode & 0o777 : 0o600, identical };
   });
 
+  const differing = plan.filter(item => item.previousData && !item.identical)
+    .map(item => path.relative(projectRoot, item.destination));
+  if (!confirmProjectOverwrites(differing)) {
+    console.log('Project installation cancelled; no project files were changed.');
+    return 1;
+  }
+  if (differing.length) {
+    for (const directory of [...directories].sort((a, b) => a.length - b.length)) {
+      const stat = lstatOrNull(directory);
+      if (stat && (stat.isSymbolicLink() || !stat.isDirectory())) throw new Error('Project directory changed during confirmation: ' + directory);
+    }
+    for (const item of plan) {
+      const stat = lstatOrNull(item.destination);
+      if (stat && (stat.isSymbolicLink() || !stat.isFile())) throw new Error('Project destination changed during confirmation: ' + item.destination);
+      const currentData = stat ? fs.readFileSync(item.destination) : null;
+      if (Boolean(currentData) !== Boolean(item.previousData)
+        || (currentData && !currentData.equals(item.previousData))) {
+        throw new Error('Project destination changed during confirmation: ' + item.destination);
+      }
+    }
+    installProfile = prepareProfile(os.homedir());
+  }
+
   for (const directory of [...directories].sort((a, b) => a.length - b.length)) {
     if (!lstatOrNull(directory)) fs.mkdirSync(directory);
   }
@@ -315,7 +357,6 @@ function installProjectCopy() {
         console.log('Reusing identical project file: ' + item.destination);
         continue;
       }
-      if (item.previousData) console.warn('Overwriting existing project file: ' + item.destination);
       writeAtomicSibling(item.destination, item.sourceData, item.previousMode);
       replaced.push(item);
     }
@@ -344,7 +385,8 @@ function main(args = process.argv.slice(2)) {
     console.log('Usage: <package-command> [--agent codex|claude-code|copilot-cli|gemini-cli] | --project');
     console.log('No arguments install Global Working Context into Codex user instructions.');
     console.log('--agent installs it into the selected agent user-instructions file.');
-    console.log('--project installs GLOBAL_WORKING_CONTEXT.md, contexts/, bundled skills and skill checks into the current project, overwriting matching regular files; unrelated files are preserved.');
+    console.log('--project installs GLOBAL_WORKING_CONTEXT.md, contexts/, bundled skills and skill checks into the current project.');
+    console.log('If existing regular files differ, lists them and asks before overwriting; unrelated files are preserved.');
     return 0;
   }
 
