@@ -152,12 +152,6 @@ User-level installation maintains a marked Core section in the selected user ins
 
 ## Verification and development
 
-Run the installer test suite with:
-
-```sh
-node --test
-```
-
 Check package contents without creating a tarball:
 
 ```sh
