@@ -79,7 +79,7 @@ Bạn trao đổi với [Primary](../../contexts/ORCHESTRATION_CONTEXT.md) để
 Khi có [Worker](../../contexts/WORKER_CONTEXT.md) phù hợp, Primary giao cho Worker điều tra nguyên nhân, chỉnh sửa code và chạy test. Nếu nền tảng không hỗ trợ giao việc, Primary có thể tự thực hiện trong phạm vi bạn đã cho phép và sẽ báo cho bạn biết.
 
 - **Chọn model.** Nếu nền tảng cho phép, bạn chọn model cho Worker. Primary dùng lại lựa chọn đó trong session và hỏi trước khi thay đổi cấu hình của nhiệm vụ đang chạy.
-- **Khi thiếu thông tin.** Worker gom các câu hỏi gửi cho Primary rồi tạm dừng toàn bộ phần việc của mình. Primary và các Worker khác vẫn có thể tiếp tục những việc độc lập.
+- **Khi thiếu thông tin.** Câu hỏi tạm dừng Worker đang hỏi. Nếu cần quyết định từ Primary, toàn bộ quy trình, kể cả việc độc lập, tạm dừng đến khi được giải quyết. Worker tiếp tục đến khi hoàn tất và báo bằng chứng; hết thời gian chờ không phải là chấp thuận.
 - **Khi nghiệm thu.** Ví dụ, nếu bạn yêu cầu sửa lỗi installer, Worker sẽ tái hiện lỗi, sửa và báo cáo [kết quả test](../../contexts/VERIFICATION_CONTEXT.md). Primary đối chiếu báo cáo với tiêu chí đã thống nhất. Nếu bạn báo lỗi vẫn còn, cả nhóm sẽ xem lại từ yêu cầu ban đầu đến cách sửa và cách kiểm tra.
 
 ## Các module của Core
