@@ -78,7 +78,7 @@ The installer keeps text outside its managed markers and updates the managed sec
 
 The [Primary](contexts/ORCHESTRATION_CONTEXT.md) agrees on scope and acceptance criteria with the user. It may inspect sources directly for planning and review. When capable [Workers](contexts/WORKER_CONTEXT.md) are available, they handle technical investigation, implementation and tests. Otherwise the Primary can perform authorized work directly and reports that fallback.
 
-The user chooses the worker model when the host offers a choice. Core reuses session preferences and asks before changing an active assignment’s configuration. A Worker missing a decision pauses its entire assignment and asks the Primary. Other independent work can continue.
+The user chooses the worker model when the host offers a choice. Core reuses session preferences and asks before changing an active assignment’s configuration. Workers handle assigned-scope work; material decisions go to the Primary. A peer question pauses its requester, but an unresolved decision pauses the whole workflow, including independent work. Workers continue through completion and report evidence; timeout is never approval.
 
 **Example.** For an installer bug, a Worker reproduces the failure, fixes it and reports the [checks and evidence](contexts/VERIFICATION_CONTEXT.md). The Primary compares the report with the agreed criteria without routinely rerunning tests. If the user reports a defect, the team revisits the original request, plan, implementation and evidence.
 
