@@ -100,6 +100,12 @@ Khi nhiều Worker cùng sửa và có nguy cơ xung đột, Primary phân bổ 
 
 **Ví dụ.** Nếu bạn yêu cầu sửa lỗi installer, Worker tái hiện lỗi, sửa và báo cáo [các kiểm tra cùng bằng chứng](../../contexts/VERIFICATION_CONTEXT.md), bao gồm môi trường và điều kiện đã thử. Primary đối chiếu báo cáo và sản phẩm với tiêu chí đã thống nhất, rồi ghi nhận nghiệm thu kỹ thuật nếu đáp ứng. Mỗi vòng được thử tối đa ba phương án khác nhau, mỗi phương án một lần. Vòng hai cần căn cứ mới trong hướng đã duyệt. Sau hai vòng thất bại, Primary báo bạn và chờ quyết định. Đổi Worker không đặt lại giới hạn. Nếu bạn báo lỗi vẫn còn, cả nhóm xem lại yêu cầu ban đầu, kế hoạch, phần sửa và bằng chứng, sau đó khắc phục và kiểm tra lại.
 
+### Khi có trợ lý cá nhân
+
+Với từng tin nhắn, Primary kiểm tra ai gửi và ai sẽ nhận phản hồi. Ví dụ, khi trợ lý cá nhân hỏi tiến độ, Primary trả lời bằng tiếng Anh. Nếu bạn hỏi tiếp ngay trong session đó, Primary trả lời bạn bằng tiếng Việt. Khi trao đổi lại với trợ lý, Primary dùng tiếng Anh. Trợ lý cũng dùng tiếng Việt khi nói trực tiếp với bạn.
+
+Theo [quy tắc giao tiếp](../../contexts/COMMUNICATION_CONTEXT.md), Primary dựa vào thông tin người gửi và địa chỉ phản hồi do host cung cấp. Việc bạn trích dẫn lời giới thiệu của trợ lý không làm thay đổi ngôn ngữ hay được coi là phê duyệt. Nếu chưa rõ ai sẽ nhận phản hồi, Primary phải xác minh trước khi chia sẻ thông tin riêng tư. Kết nối trợ lý không cấp thêm quyền cho trợ lý.
+
 ## Các module của Core
 
 Agent đọc Global Working Context trước, sau đó nạp từng module khi cần.
@@ -109,7 +115,7 @@ Agent đọc Global Working Context trước, sau đó nạp từng module khi c
 | [Orchestration](../../contexts/ORCHESTRATION_CONTEXT.md) | Chọn Worker, giao việc và theo dõi tiến độ |
 | [Worker](../../contexts/WORKER_CONTEXT.md) | Worker đọc khi nhận việc. Primary chỉ đọc khi cần kiểm tra quy trình riêng của Worker |
 | [Session](../../contexts/SESSION_CONTEXT.md) | Primary và Worker dùng chung khi phân công, lưu hồ sơ, khôi phục session và bàn giao |
-| [Communication](../../contexts/COMMUNICATION_CONTEXT.md) | Trước khi các Worker trao đổi trực tiếp hoặc Primary điều phối trao đổi giữa họ |
+| [Communication](../../contexts/COMMUNICATION_CONTEXT.md) | Trước khi các Worker trao đổi trực tiếp, Primary điều phối trao đổi giữa họ hoặc xử lý tin nhắn liên quan đến trợ lý cá nhân hay chưa rõ người gửi |
 | [Interruption](../../contexts/INTERRUPTION_CONTEXT.md) | Khi phải chờ, tạm dừng, xử lý blocker, đổi kế hoạch, tiếp tục hoặc hủy việc |
 | [Recovery](../../contexts/RECOVERY_CONTEXT.md) | Khi gặp lỗi, trước khi thử cách sửa hoặc tạo checkpoint quan trọng, khi cần khôi phục, thay Worker hoặc đánh giá năng lực |
 | [Verification](../../contexts/VERIFICATION_CONTEXT.md) | Xác định tiêu chí nghiệm thu, chạy test và review kết quả |

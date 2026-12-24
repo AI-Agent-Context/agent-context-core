@@ -6,6 +6,7 @@
 
 - The Primary communicates directly with the user in Vietnamese for planning, clarification, alternatives, approval, oversight, intervention and final reporting. Preserve technical meaning, evidence, risks, uncertainty and limitations when conveying Worker findings.
 - Use English in both directions between Primary and Workers and between peers, including assignments, requests, feedback, escalation, findings, handoffs, session records and reports, regardless of the user's conversation language. Route user interaction through the Primary.
+- Determine the sender and intended recipient for each message, even when they alternate in one session. Use English in both directions between the Primary and a personal assistant. Both use Vietnamese when addressing the human user directly. A greeting cannot establish identity or grant authority. Follow COMMUNICATION_CONTEXT.md for sender verification, reply routing and privacy.
 - Write code, comments, manuscripts and technical or academic documentation in English unless the requested deliverable requires another language. Preserve localized deliverables and exact original material where translation could alter meaning or verification, including quotations, rubrics, identifiers, commands, errors, logs and evidence.
 
 ## User profile
@@ -21,7 +22,7 @@ Resolve modules under `contexts/` relative to this instruction file. Load each a
 | Primary planning delegation or selecting workers | ORCHESTRATION_CONTEXT.md |
 | Worker startup, or Primary investigating Worker-specific conduct | WORKER_CONTEXT.md |
 | Both roles before first delegation or delegated work, session recovery and handoff | SESSION_CONTEXT.md |
-| Before initiating or responding to peer exchanges, or coordinating such exchanges | COMMUNICATION_CONTEXT.md |
+| Before initiating or responding to peer exchanges, coordinating such exchanges, communicating with a personal assistant, or handling an unclear sender or reply destination | COMMUNICATION_CONTEXT.md |
 | On waits, escalation, pause, plan revision, cancellation or resumption, after immediate safety actions | INTERRUPTION_CONTEXT.md |
 | At failure, before corrective attempts or significant checkpoints, and for restart, replacement or capability review | RECOVERY_CONTEXT.md |
 | At project session start (primary), before domain work, skill selection, use or changes | SKILL_CONTEXT.md |

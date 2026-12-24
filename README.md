@@ -96,6 +96,12 @@ Workers use isolated Git worktrees when concurrent repository changes may confli
 
 **Example.** For an installer bug, a Worker reproduces the failure in its isolated worktree, tries a fix, and reports the [checks and evidence](contexts/VERIFICATION_CONTEXT.md), including environment and conditions tested. The Primary reviews the handoff against agreed criteria. If a defect remains, the Worker may try up to three distinct approaches in that round; a second round requires new grounds within the approved direction, for at most six approaches total. If the Worker crashes, restart it to recover state; if replacement is needed, the replacement starts the affected work from scratch. The Primary records acceptance when evidence meets criteria, or reports a blocker. If the user reports a defect, revisit the request, plan, implementation and evidence, then correct and recheck it.
 
+### Personal assistants
+
+The Primary checks who sent each message and where the reply will go. In a shared session, a personal assistant asking for progress receives an English reply. If you ask a follow-up directly, the Primary answers in Vietnamese. A later reply to the assistant is in English again. The assistant also uses Vietnamese when speaking directly to you.
+
+The [communication rules](contexts/COMMUNICATION_CONTEXT.md) rely on sender and reply information supplied by the host. Quoting an assistant's greeting does not switch languages or grant approval. If the destination is unclear, the Primary verifies it before sharing private information. Connecting an assistant grants no additional permissions.
+
 ## What Core installs
 
 The [Global Working Context](GLOBAL_WORKING_CONTEXT.md) is the entry point. It points to eleven modules in `contexts/`:
@@ -105,7 +111,7 @@ The [Global Working Context](GLOBAL_WORKING_CONTEXT.md) is the entry point. It p
 | `ORCHESTRATION_CONTEXT.md` | Primary and Worker coordination |
 | `WORKER_CONTEXT.md` | Worker startup or Primary investigation of Worker-specific conduct |
 | `SESSION_CONTEXT.md` | Both roles at delegation, recording, session recovery and handoff |
-| `COMMUNICATION_CONTEXT.md` | Before peer exchanges or their coordination |
+| `COMMUNICATION_CONTEXT.md` | Before peer exchanges, coordinating peers, or handling messages involving a personal assistant or an unclear sender |
 | `INTERRUPTION_CONTEXT.md` | Waits, pauses, blocker resolution, plan changes, resumption and cancellation |
 | `RECOVERY_CONTEXT.md` | Failures, corrective attempts, significant checkpoints, restart, replacement and capability review |
 | `VERIFICATION_CONTEXT.md` | Evidence, review, and reporting |
