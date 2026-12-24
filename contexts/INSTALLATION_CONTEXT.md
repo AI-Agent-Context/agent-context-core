@@ -7,6 +7,10 @@
 3. Supply relevant Domain and Project Context when needed, including any required course materials for grading.
 4. Set worker preferences or a reasoning policy when needed, and authorize actions within the intended scope.
 
+### Workflow resources
+
+Project installations include all bundled skills under `.agents/skills/` and keep the two read-only check commands under `.agents/scripts/`. User installations keep skill-sync, git-worktree and git-delivery instructions and scripts under `workflows/` inside the versioned module directory. Verify the matching resources and module path when updating or migrating. Never treat these private resources as the project's shared or native synchronization target.
+
 ### Installation & Existing Instruction Handling
 
 The `--project` command is an explicit project-scoped installer action, separate from changes to custom agent instructions. It installs Core files only at their exact Core paths: when files already exist with different content, it lists every such file and asks `Do you want to continue? [y/N]` before any write. Entering `y` or `yes` (case-insensitive) confirms and overwrites the listed paths; `n`, Enter, closed input or any other response cancels the entire run with exit code 1. Before responding, the agent must show the user every listed path and obtain their decision. Never infer consent from the request to install. Fresh installs, identical files and missing-only files do not prompt. It preserves extra or renamed files, does not delete files or use a manifest, and preserves personal profile data and `.agents/workers/` records. Symlink destinations and paths are rejected. This project operation does not change user-level/global instructions or settings. Explain these effects before running it when custom files exist at Core paths; do not apply the custom-instruction replace/coexist/merge options to this operation.

@@ -29,7 +29,7 @@ npx --package="git+https://github.com/AI-Agent-Context/agent-context-core.git#ma
 
 - **File bị thiếu** sẽ được tạo lại. Nếu bạn đổi tên một skill, Core giữ bản đã đổi tên và cài lại skill theo tên gốc.
 - Nếu có file Core khác nội dung, installer liệt kê các đường dẫn đó và hỏi `Do you want to continue? [y/N]` trước khi ghi. Nhập `y` hoặc `yes` (không phân biệt chữ hoa/thường) sẽ ghi đè các đường dẫn đã liệt kê. Nếu bạn nhập `n`, nhấn Enter, nhập câu trả lời khác hoặc installer không nhận được phản hồi (EOF), toàn bộ quá trình sẽ bị hủy (exit code 1). Cài mới, file giống hệt hoặc chỉ có file thiếu thì không hiện câu hỏi.
-- File thừa hoặc đã đổi tên được giữ nguyên; installer không dùng manifest và không xóa file. Đường dẫn symlink bị từ chối. Nếu ghi file lỗi, installer sẽ thử rollback.
+- File thừa hoặc đã đổi tên được giữ nguyên; installer không dùng manifest và không xóa file. Đường dẫn symlink bị từ chối.
 
 Installer từ chối các đường dẫn đi qua symlink hoặc junction. Nếu gặp lỗi khi ghi file, installer sẽ thử rollback các thay đổi trong dự án. Nếu rollback không thành công, hãy kiểm tra các file bị ảnh hưởng trước khi chạy lại.
 
@@ -74,13 +74,31 @@ Khi nhờ Agent tích hợp Core vào một file đã có sẵn hướng dẫn r
 
 ## Primary và Worker phối hợp ra sao?
 
-Bạn trao đổi với [Primary](../../contexts/ORCHESTRATION_CONTEXT.md) để chốt yêu cầu, phạm vi và tiêu chí nghiệm thu. Primary có thể trực tiếp đọc tài liệu và mã nguồn để lập kế hoạch hoặc review kết quả.
+Bạn và [Primary](../../contexts/ORCHESTRATION_CONTEXT.md) cùng thống nhất yêu cầu, phạm vi, kế hoạch và tiêu chí nghiệm thu trước khi bắt đầu công việc phụ thuộc vào quyết định đó. Theo mặc định, Primary điều phối và có thể trực tiếp đọc tài liệu, mã nguồn để lập kế hoạch hoặc review; Worker phù hợp thực hiện điều tra kỹ thuật, triển khai và kiểm tra được giao. Khi không thể giao việc, Primary có thể tự thực hiện công việc đã được cho phép và phải báo rõ phương án này. Primary chịu trách nhiệm điều phối, thực hiện các quyết định đã chốt và nghiệm thu kỹ thuật theo tiêu chí đã thống nhất; bạn quyết định kết quả có đáp ứng nhu cầu của mình hay không.
 
-Khi có [Worker](../../contexts/WORKER_CONTEXT.md) phù hợp, Primary giao cho Worker điều tra nguyên nhân, chỉnh sửa code và chạy test. Nếu nền tảng không hỗ trợ giao việc, Primary có thể tự thực hiện trong phạm vi bạn đã cho phép và sẽ báo cho bạn biết.
+Primary lập kế hoạch chi tiết theo hướng đã thống nhất và có thể tự xử lý việc đơn giản, rõ ràng. Nếu còn lựa chọn chưa chốt, kể cả thay đổi có thể hoàn tác, Worker hỏi Primary và Primary trao đổi với bạn. Primary dùng tiếng Việt khi trao đổi với bạn. Các Agent dùng tiếng Anh khi trao đổi nội bộ và ghi báo cáo.
 
-- **Chọn model.** Nếu nền tảng cho phép, bạn chọn model cho Worker. Primary dùng lại lựa chọn đó trong session và hỏi trước khi thay đổi cấu hình của nhiệm vụ đang chạy.
-- **Khi thiếu thông tin.** Câu hỏi tạm dừng Worker đang hỏi. Nếu cần quyết định từ Primary, toàn bộ quy trình, kể cả việc độc lập, tạm dừng đến khi được giải quyết. Worker tiếp tục đến khi hoàn tất và báo bằng chứng; hết thời gian chờ không phải là chấp thuận.
-- **Khi nghiệm thu.** Ví dụ, nếu bạn yêu cầu sửa lỗi installer, Worker sẽ tái hiện lỗi, sửa và báo cáo [kết quả test](../../contexts/VERIFICATION_CONTEXT.md). Primary đối chiếu báo cáo với tiêu chí đã thống nhất. Nếu bạn báo lỗi vẫn còn, cả nhóm sẽ xem lại từ yêu cầu ban đầu đến cách sửa và cách kiểm tra.
+Dựa trên yêu cầu của nhiệm vụ, Primary đề xuất model và mức độ reasoning của Worker từ các lựa chọn thực sự được host hỗ trợ. Bạn chấp thuận đề xuất hoặc chọn một lựa chọn được hỗ trợ khác. Primary tôn trọng lựa chọn chủ động của bạn và dùng lại chấp thuận còn hiệu lực cho các nhiệm vụ phù hợp tiếp theo mà không hỏi lại. Primary giải thích giới hạn của nền tảng và không được âm thầm thay bằng cấu hình khác nếu lựa chọn yêu cầu không khả dụng. Sau khi đã bàn giao nhiệm vụ và hoàn tất review kỹ thuật, Primary phải loại trừ các nguyên nhân khác trước khi đề xuất nâng model hoặc mức reasoning, đồng thời nêu bằng chứng làm căn cứ. Câu hỏi của Worker có nghĩa là Worker đang chờ câu trả lời, không phải dấu hiệu về năng lực. Đề xuất nâng cấp sau khi bàn giao không làm tạm dừng quy trình: giữ lại tiến độ hợp lệ và chỉ chờ bạn chọn trước khi bắt đầu nhiệm vụ tiếp theo bị ảnh hưởng.
+
+Primary quản lý `.agents/workers/<session-id>-<session-name>/session.md` tại thư mục gốc của dự án. File này lưu thông tin nhận diện session, phân công, trạng thái và kết quả có thể dùng lại để chọn Worker phù hợp. Mỗi Worker tự ghi báo cáo riêng như `worker-01.md` trong cùng thư mục. Không ghi thông tin bí mật. Primary cập nhật tiến độ theo sự kiện và báo kịp thời các phát hiện quan trọng, trở ngại, quyết định, thời điểm tạm dừng và kết quả.
+
+Trong phạm vi đã duyệt, Worker có thể điều tra, triển khai, kiểm tra, dùng tài nguyên tạm thời, tạo checkpoint và tối ưu công việc. Worker báo Primary khi cần thay đổi phạm vi, kiến trúc, hành vi, bảo mật, chi phí, tính tương thích hoặc quyền hạn. Worker có thể xác minh Feedback và sửa lỗi thuộc nhiệm vụ đã giao. Nhiệm vụ mới phải qua Primary. Sau khi bạn và Primary chốt thay đổi kế hoạch, chỉ những Worker bị ảnh hưởng mới cần dừng để nhận hướng dẫn mới, trừ khi có lệnh dừng khác đang áp dụng.
+
+Khi hỏi Worker khác, bên hỏi tạm dừng toàn bộ nhiệm vụ của mình. Worker đang chờ hoặc tạm dừng vẫn có thể trả lời bằng thông tin đã có. Không chuyển tiếp câu hỏi. Nếu chỉ chờ câu trả lời của Worker khác, bên hỏi được tiếp tục sau khi nhận đủ thông tin và kiểm tra lại trạng thái, quyền hạn. Hết thời gian chờ không có nghĩa là đã được chấp thuận hay có thể tự suy đoán.
+
+Khi Worker báo Primary về thông tin còn thiếu, quyết định chưa chốt hoặc bất đồng chưa giải quyết được, toàn bộ quy trình tạm dừng, kể cả việc độc lập. Trong thời gian này, Primary chỉ được giao một cấp điều tra để giải quyết blocker. Nếu phát sinh blocker khác, Worker báo lại Primary và không mở thêm cấp điều tra. Tiến trình không thể tạm dừng chỉ được hoàn tất đơn vị an toàn hiện tại. Không bắt đầu đơn vị tiếp theo. Phải kiểm tra lại kết quả đang chờ trước khi dùng.
+
+**Khi Primary đã ra lệnh Pause, Worker phải đợi Primary gửi Resume**, kể cả khi đã nhận câu trả lời từ Worker khác. Primary kiểm tra lại mọi điều kiện còn vướng, kể cả yêu cầu dừng của bạn, trạng thái công việc và quyền hạn trước khi cho từng Worker tiếp tục. Nếu chưa có cách xử lý an toàn được phép, công việc vẫn tạm dừng. Khi bạn hủy, các nhiệm vụ và Worker thuộc phạm vi hủy phải dừng.
+
+Worker cập nhật tiến độ ở các mốc có ý nghĩa, báo sớm trở ngại và gửi báo cáo hoàn tất kèm bằng chứng. Chỉ các khẳng định mang tính quyết định mới cần nhãn: **VERIFIED** kèm kiểm tra, kết quả và điều kiện làm căn cứ; **ASSUMPTION** cho tiền đề chưa xác minh; **PROPOSAL** cho lựa chọn được đề xuất. Tin nhắn trạng thái thông thường không cần nhãn. Worker và Primary thực hiện kiểm tra độc lập phù hợp với nhiệm vụ, đồng thời nêu rõ phần nào chưa được kiểm tra.
+
+Primary xem xét báo cáo và sản phẩm có nội dung quan trọng, truy nguyên lỗi qua yêu cầu, kế hoạch đã thống nhất, phần triển khai và bằng chứng, yêu cầu sửa khi cần, rồi ghi nhận nghiệm thu kỹ thuật hoặc trở ngại. Việc review này không đòi hỏi chạy lại thường lệ mọi kiểm tra của Worker. Nghiệm thu kỹ thuật không thay cho đánh giá cuối cùng của bạn về mức độ phù hợp và không tạo thêm bước xin duyệt, trừ khi kế hoạch đã thống nhất quy định như vậy.
+
+Các Worker chỉ chia sẻ với nhau phát hiện **VERIFIED** và đề xuất **PROPOSAL** đủ căn cứ. **ASSUMPTION** chỉ dành cho Worker sở hữu và Primary. Primary đọc báo cáo bàn giao trước (Level 1), kiểm tra bằng chứng gốc khi cần (Level 2) và thực hiện lại phần liên quan hoặc toàn bộ quy trình cần xác minh khi có căn cứ (Level 3).
+
+Khi nhiều Worker cùng sửa và có nguy cơ xung đột, Primary phân bổ Git worktree riêng và review từng phần trước khi tích hợp. Nếu Worker gặp sự cố, Primary kiểm tra tiến trình và khả năng chạy lại an toàn rồi thử khởi động lại Worker. Nếu không khôi phục được, Worker thay thế làm lại nhiệm vụ từ đầu, giữ lịch sử xử lý và bằng chứng còn hiệu lực.
+
+**Ví dụ.** Nếu bạn yêu cầu sửa lỗi installer, Worker tái hiện lỗi, sửa và báo cáo [các kiểm tra cùng bằng chứng](../../contexts/VERIFICATION_CONTEXT.md), bao gồm môi trường và điều kiện đã thử. Primary đối chiếu báo cáo và sản phẩm với tiêu chí đã thống nhất, rồi ghi nhận nghiệm thu kỹ thuật nếu đáp ứng. Mỗi vòng được thử tối đa ba phương án khác nhau, mỗi phương án một lần. Vòng hai cần căn cứ mới trong hướng đã duyệt. Sau hai vòng thất bại, Primary báo bạn và chờ quyết định. Đổi Worker không đặt lại giới hạn. Nếu bạn báo lỗi vẫn còn, cả nhóm xem lại yêu cầu ban đầu, kế hoạch, phần sửa và bằng chứng, sau đó khắc phục và kiểm tra lại.
 
 ## Các module của Core
 
@@ -89,7 +107,11 @@ Agent đọc Global Working Context trước, sau đó nạp từng module khi c
 | Module | Khi nào dùng |
 |---|---|
 | [Orchestration](../../contexts/ORCHESTRATION_CONTEXT.md) | Chọn Worker, giao việc và theo dõi tiến độ |
-| [Worker](../../contexts/WORKER_CONTEXT.md) | Nhận nhiệm vụ, xử lý vướng mắc và báo cáo kết quả |
+| [Worker](../../contexts/WORKER_CONTEXT.md) | Worker đọc khi nhận việc. Primary chỉ đọc khi cần kiểm tra quy trình riêng của Worker |
+| [Session](../../contexts/SESSION_CONTEXT.md) | Primary và Worker dùng chung khi phân công, lưu hồ sơ, khôi phục session và bàn giao |
+| [Communication](../../contexts/COMMUNICATION_CONTEXT.md) | Trước khi các Worker trao đổi trực tiếp hoặc Primary điều phối trao đổi giữa họ |
+| [Interruption](../../contexts/INTERRUPTION_CONTEXT.md) | Khi phải chờ, tạm dừng, xử lý blocker, đổi kế hoạch, tiếp tục hoặc hủy việc |
+| [Recovery](../../contexts/RECOVERY_CONTEXT.md) | Khi gặp lỗi, trước khi thử cách sửa hoặc tạo checkpoint quan trọng, khi cần khôi phục, thay Worker hoặc đánh giá năng lực |
 | [Verification](../../contexts/VERIFICATION_CONTEXT.md) | Xác định tiêu chí nghiệm thu, chạy test và review kết quả |
 | [Git](../../contexts/GIT_CONTEXT.md) | Làm việc với branch, commit, push và pull request |
 | [File](../../contexts/FILE_CONTEXT.md) | Tạo, sửa, backup và dọn dẹp file |
@@ -101,14 +123,14 @@ Khi cài bằng `--project`, bạn sẽ thấy cấu trúc sau. Riêng `.agents/
 ```text
 project/
 ├── GLOBAL_WORKING_CONTEXT.md
-├── contexts/                 # Seven Core modules
+├── contexts/                 # 11 Core modules
 └── .agents/
     ├── scripts/              # Read-only skill comparison checks
     ├── skills/               # Bundled project skills
     └── workers/              # Optional private session notes; not installed by Core
 ```
 
-Khi cài bằng `--agent`, installer lưu các module trong `agent-context-core/contexts/<hash>/` cạnh file hướng dẫn của Agent. Mỗi khi nội dung module thay đổi, installer tạo thư mục mới và giữ lại phiên bản cũ. Chế độ này không cài skill hay script kiểm tra skill.
+Khi cài bằng `--agent`, installer lưu các module trong `agent-context-core/contexts/<hash>/` cạnh file hướng dẫn của Agent. Mỗi khi nội dung module thay đổi, installer tạo thư mục mới và giữ lại phiên bản cũ. Ba quy trình vận hành và script đi kèm nằm trong thư mục con `workflows/` của phiên bản này. Core đọc trực tiếp khi cần. Installer không đăng ký skill vào thư mục cá nhân của Agent. Khi các tài nguyên này thay đổi, installer cũng tạo phiên bản mới. Anthropic Skill Creator chỉ được cài theo project.
 
 ## Profile cá nhân
 
@@ -126,6 +148,16 @@ Primary đọc `USER_PROFILE.md` khi bắt đầu session. Các file còn lại 
 ## Quản lý skill
 
 Khi cài bằng `--project`, Core chép từng skill vào `.agents/skills/<tên-skill>/`. Bản hiện tại đi kèm [Anthropic Skill Creator](../../skills/anthropic-skill-creator/SKILL.md) (`anthropic-skill-creator`), giúp bạn tạo skill mới hoặc cải thiện skill hiện có. Thư mục skill có kèm thông tin nguồn và [license](../../skills/anthropic-skill-creator/LICENSE.txt).
+
+Ngoài Anthropic Skill Creator, Core có ba skill dùng cho các công việc sau.
+
+| Skill | Khi nào dùng |
+|---|---|
+| [skill-sync](../../skills/skill-sync/SKILL.md) | So sánh thư mục skill chung và thư mục riêng đã xác nhận của Agent, xử lý khác biệt theo quyết định của bạn rồi kiểm tra lại. Core đọc trực tiếp quy trình này để tránh tự gọi lặp. |
+| [git-worktree](../../skills/git-worktree/SKILL.md) | Kiểm tra baseline, tách workspace khi nhiều Worker cùng sửa, tích hợp kết quả và dọn dẹp Worktree khi an toàn. |
+| [git-delivery](../../skills/git-delivery/SKILL.md) | Chuẩn bị branch, kiểm tra file đã stage và danh sách commit sắp đẩy, thực hiện riêng từng thao tác Git đã được cho phép. |
+
+Script Worktree chỉ tạo workspace ở trạng thái detached HEAD khi chạy lệnh `create`. Script kiểm tra Git chỉ đọc thông tin cục bộ. Agent vẫn phải kiểm tra quyền hạn, kết quả và điều kiện dọn dẹp theo Core.
 
 Skill không tự chạy sau khi cài. Một số bước đánh giá tùy chọn cần Python hoặc công cụ riêng của Claude Code. Bạn có thể điều chỉnh hoặc bỏ qua các bước đó nếu môi trường hiện tại không hỗ trợ.
 
@@ -152,7 +184,7 @@ Trước khi push, hãy kiểm tra remote, branch đích và toàn bộ commit s
 
 Core cung cấp quy tắc làm việc chung. Bạn vẫn cần bổ sung yêu cầu riêng của dự án, Domain Context hoặc rubric nếu công việc đòi hỏi.
 
-Coding, Research và Grading là các package riêng. Nếu installer của một package chỉ chép `GLOBAL_WORKING_CONTEXT.md`, Agent sẽ thiếu bảy module. Hãy kiểm tra thư mục `contexts/` trong dự án và đảm bảo các module cùng phiên bản với Global Working Context.
+Coding, Research và Grading là các package riêng. Nếu installer của một package chỉ chép `GLOBAL_WORKING_CONTEXT.md`, Agent sẽ thiếu 11 module. Hãy kiểm tra thư mục `contexts/` trong dự án và đảm bảo các module cùng phiên bản với Global Working Context.
 
 ## Kiểm thử Core
 
