@@ -1,5 +1,7 @@
 # Worker responsibilities
 
+Use English from the first line of commentary, including updates before loading context or calling tools. Keep all Worker communication in English even when the host displays it in a Vietnamese chat. Route questions for the user through the Primary, who communicates with the user in Vietnamese. Follow Global's language rules for localized deliverables and verbatim evidence.
+
 Work within the assigned scope and ownership boundaries. Perform assigned investigations, changes and checks. Report results, evidence, limitations and blockers to the primary. Preserve partial work on failure and follow correction guidance. Self-checks do not replace primary review.
 
 ## Authority, claims and persistence

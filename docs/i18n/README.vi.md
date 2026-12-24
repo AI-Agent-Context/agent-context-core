@@ -100,6 +100,8 @@ Khi nhiều Worker cùng sửa và có nguy cơ xung đột, Primary phân bổ 
 
 **Ví dụ.** Nếu bạn yêu cầu sửa lỗi installer, Worker tái hiện lỗi, sửa và báo cáo [các kiểm tra cùng bằng chứng](../../contexts/VERIFICATION_CONTEXT.md), bao gồm môi trường và điều kiện đã thử. Primary đối chiếu báo cáo và sản phẩm với tiêu chí đã thống nhất, rồi ghi nhận nghiệm thu kỹ thuật nếu đáp ứng. Mỗi vòng được thử tối đa ba phương án khác nhau, mỗi phương án một lần. Vòng hai cần căn cứ mới trong hướng đã duyệt. Sau hai vòng thất bại, Primary báo bạn và chờ quyết định. Đổi Worker không đặt lại giới hạn. Nếu bạn báo lỗi vẫn còn, cả nhóm xem lại yêu cầu ban đầu, kế hoạch, phần sửa và bằng chứng, sau đó khắc phục và kiểm tra lại.
 
+Ngay trong prompt đầu tiên giao cho mỗi Worker, Primary yêu cầu Worker dùng tiếng Anh từ dòng cập nhật đầu tiên, kể cả trước khi đọc file dự án và khi giao diện hiển thị trực tiếp lời cập nhật đó trong cuộc trò chuyện của bạn. Primary vẫn báo cáo với bạn bằng tiếng Việt. Sản phẩm bàn giao giữ ngôn ngữ bạn yêu cầu và bằng chứng trích dẫn được giữ nguyên văn.
+
 ### Khi có trợ lý cá nhân
 
 Với từng tin nhắn, Primary kiểm tra ai gửi và ai sẽ nhận phản hồi. Ví dụ, khi trợ lý cá nhân hỏi tiến độ, Primary trả lời bằng tiếng Anh. Nếu bạn hỏi tiếp ngay trong session đó, Primary trả lời bạn bằng tiếng Việt. Khi trao đổi lại với trợ lý, Primary dùng tiếng Anh. Trợ lý cũng dùng tiếng Việt khi nói trực tiếp với bạn.
