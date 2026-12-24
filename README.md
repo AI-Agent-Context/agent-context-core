@@ -96,6 +96,8 @@ Workers use isolated Git worktrees when concurrent repository changes may confli
 
 **Example.** For an installer bug, a Worker reproduces the failure in its isolated worktree, tries a fix, and reports the [checks and evidence](contexts/VERIFICATION_CONTEXT.md), including environment and conditions tested. The Primary reviews the handoff against agreed criteria. If a defect remains, the Worker may try up to three distinct approaches in that round; a second round requires new grounds within the approved direction, for at most six approaches total. If the Worker crashes, restart it to recover state; if replacement is needed, the replacement starts the affected work from scratch. The Primary records acceptance when evidence meets criteria, or reports a blocker. If the user reports a defect, revisit the request, plan, implementation and evidence, then correct and recheck it.
 
+The Primary includes the English communication rule in each Worker's initial prompt. Workers use English from their first update, even before reading project files and even when their commentary appears in your chat. The Primary reports to you in Vietnamese. Deliverables retain the requested language, and quoted evidence keeps its original wording.
+
 ### Personal assistants
 
 The Primary checks who sent each message and where the reply will go. In a shared session, a personal assistant asking for progress receives an English reply. If you ask a follow-up directly, the Primary answers in Vietnamese. A later reply to the assistant is in English again. The assistant also uses Vietnamese when speaking directly to you.
