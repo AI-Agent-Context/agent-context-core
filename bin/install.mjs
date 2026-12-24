@@ -16,6 +16,10 @@ const profileFiles = Object.freeze([
 ]);
 const contextModules = Object.freeze([
   'ORCHESTRATION_CONTEXT.md',
+  'SESSION_CONTEXT.md',
+  'COMMUNICATION_CONTEXT.md',
+  'INTERRUPTION_CONTEXT.md',
+  'RECOVERY_CONTEXT.md',
   'WORKER_CONTEXT.md',
   'VERIFICATION_CONTEXT.md',
   'GIT_CONTEXT.md',
@@ -63,11 +67,27 @@ function prepareModules(source, directory, root) {
     hash.update(name).update(data);
     return { name, data };
   });
+  // Keep the three routed procedures available without registering global skills.
+  const workflows = ['skill-sync', 'git-worktree', 'git-delivery'];
+  const resources = bundledSkillFiles(workflows);
+  for (const skill of workflows) {
+    const prefix = path.join('.agents', 'skills', skill);
+    if (!resources.some(item => item.relative === path.join(prefix, 'SKILL.md'))) {
+      throw new Error('Missing Core workflow: ' + skill);
+    }
+  }
+  for (const item of resources) {
+    const name = path.join('workflows', path.relative(path.join('.agents', 'skills'), item.relative));
+    const data = fs.readFileSync(item.source);
+    hash.update(name).update(data);
+    files.push({ name, data });
+  }
   const relative = 'agent-context-core/contexts/' + hash.digest('hex').slice(0, 16);
   const target = path.join(directory, relative);
   ensureConfigDirectory(target, root);
   const pending = files.filter(({ name, data }) => {
     const file = path.join(target, name);
+    ensureConfigDirectory(path.dirname(file), root);
     if (!lstatOrNull(file)) return true;
     regularFile(file);
     if (!fs.readFileSync(file).equals(data)) throw new Error('Refusing to overwrite modified module: ' + file);
@@ -79,6 +99,7 @@ function prepareModules(source, directory, root) {
       if (!pending.length) return false;
       fs.mkdirSync(target, { recursive: true });
       for (const { name, data } of pending) {
+        fs.mkdirSync(path.dirname(path.join(target, name)), { recursive: true });
         fs.writeFileSync(path.join(target, name), data, { flag: 'wx' });
       }
       return true;
@@ -210,7 +231,7 @@ export function installGlobalContext({
   return { destination, changed: true };
 }
 
-function bundledSkillFiles() {
+function bundledSkillFiles(selected) {
   const skillsRoot = path.join(packageRoot, 'skills');
   const rootStat = lstatOrNull(skillsRoot);
   if (!rootStat) return [];
@@ -218,6 +239,7 @@ function bundledSkillFiles() {
   const files = [];
   for (const skillEntry of fs.readdirSync(skillsRoot, { withFileTypes: true })) {
     if (skillEntry.name === 'README.md') continue;
+    if (selected && !selected.includes(skillEntry.name)) continue;
     const skillDirectory = path.join(skillsRoot, skillEntry.name);
     const skillStat = lstatOrNull(skillDirectory);
     if (!skillStat || skillStat.isSymbolicLink() || !skillStat.isDirectory()) throw new Error('Bundled skill must be a regular directory: ' + skillDirectory);
@@ -268,7 +290,7 @@ function installProjectCopy() {
     })),
     { source: path.join(packageRoot, contextFile), relative: contextFile },
     ...projectScripts.map((name) => ({
-      source: path.join(packageRoot, 'scripts', name),
+      source: path.join(packageRoot, 'skills', 'skill-sync', 'scripts', name),
       relative: path.join('.agents', 'scripts', name),
     })),
     ...bundledSkillFiles(),
@@ -384,7 +406,7 @@ function main(args = process.argv.slice(2)) {
   if (args.length === 1 && ['--help', '-h'].includes(args[0])) {
     console.log('Usage: <package-command> [--agent codex|claude-code|copilot-cli|gemini-cli] | --project');
     console.log('No arguments install Global Working Context into Codex user instructions.');
-    console.log('--agent installs it into the selected agent user-instructions file.');
+  console.log('--agent installs user instructions with versioned modules and private Core workflow resources.');
     console.log('--project installs GLOBAL_WORKING_CONTEXT.md, contexts/, bundled skills and skill checks into the current project.');
     console.log('If existing regular files differ, lists them and asks before overwriting; unrelated files are preserved.');
     return 0;
